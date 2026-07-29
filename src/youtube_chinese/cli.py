@@ -5,6 +5,7 @@ import json
 from dataclasses import replace
 
 from .config import load_config
+from .doctor import doctor_snapshot
 from .pipeline import run_audio_only, run_sidecar, run_video
 
 
@@ -26,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None and args.url in {"doctor", "translate"}:
         args.command, args.url = args.url, None
     if args.command == "doctor" or not args.url:
-        print(json.dumps(config.redacted_dict(), ensure_ascii=False, indent=2))
+        print(json.dumps(doctor_snapshot(config), ensure_ascii=False, indent=2))
         return 0
     if args.dry_run:
         print({"mode": args.mode, "profile": args.profile or config.device})
