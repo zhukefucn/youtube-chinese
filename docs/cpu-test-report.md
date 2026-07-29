@@ -20,7 +20,7 @@
 
 真实 YouTube URL 需要用户确认拥有处理权限，并且需要在本机配置 StepFun API Key 和本地 TTS/Whisper 模型。当前报告不宣称真实 URL 已通过；拿到授权 URL 后应分别执行：
 
-当前 CPU venv 已安装 `faster-whisper`、`yt-dlp`、`openai` 和 `piper-tts`。默认 CPU TTS 为 Piper；模型放在 `%USERPROFILE%\\.config\\youtube-chinese\\models\\zh_CN-huayan-medium.onnx`，也可用 `PIPER_MODEL_PATH` 指定。Windows/Python 3.13 实测 `onnxruntime==1.20.1` 可正常启动 Piper，因此 extras 将其限制在 `>=1.20,<1.21`；较新的 1.22/1.28 在本机 DLL 初始化失败。Piper 本地合成 smoke test 已成功生成 WAV。PyPI 上的 MeloTTS 0.1.1 在 Python 3.13 构建阶段失败，原因是上游源码包缺少 `requirements.txt`；切换到 MeloTTS 时需使用 Python 3.11/3.12 或可访问上游源码的环境。
+当前 CPU venv 已安装 `faster-whisper`、`yt-dlp`、`openai` 和 `piper-tts`。默认 CPU TTS 为 Piper；模型放在 `%USERPROFILE%\\.config\\youtube-chinese\\models\\zh_CN-huayan-medium.onnx`，也可用 `PIPER_MODEL_PATH` 指定。Windows/Python 3.13 实测 `onnxruntime==1.20.1` 可正常启动 Piper，因此 extras 将其限制在 `>=1.20,<1.21`；较新的 1.22/1.28 在本机 DLL 初始化失败。faster-whisper 实测需将 `ctranslate2` 限制在 `>=4.6,<4.7`，并使用 `setuptools<81`，否则模型加载会发生原生访问冲突或缺少 `pkg_resources`。本地 Whisper 模型已成功加载并完成合成媒体转录调用。Piper 本地合成 smoke test 已成功生成 WAV。PyPI 上的 MeloTTS 0.1.1 在 Python 3.13 构建阶段失败，原因是上游源码包缺少 `requirements.txt`；切换到 MeloTTS 时需使用 Python 3.11/3.12 或可访问上游源码的环境。
 
 ```powershell
 youtube-chinese "$URL" --mode video --profile cpu
