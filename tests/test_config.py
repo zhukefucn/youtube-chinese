@@ -46,7 +46,7 @@ def test_doctor_command_prints_redacted_configuration(monkeypatch, tmp_path, cap
     assert main(["doctor"]) == 0
 
     output = capsys.readouterr().out
-    assert "translation_api_key" in output
+    assert '"api_key"' in output
     assert "secret-value" not in output
 
 
