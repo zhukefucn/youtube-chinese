@@ -56,6 +56,5 @@ def test_sidecar_command_uses_external_audio_and_visible_video(tmp_path):
     command = build_mpv_command("https://example.test/video", audio)
 
     assert command[0] == "mpv"
-    assert "--audio-file" in command
-    assert str(audio) in command
+    assert f"--audio-file={audio}" in command
     assert "--force-window=immediate" in command

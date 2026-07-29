@@ -15,8 +15,7 @@ def build_mpv_command(video_url: str, audio_path: Path) -> list[str]:
     return [
         "mpv",
         "--force-window=immediate",
-        "--audio-file",
-        str(audio_path),
+        f"--audio-file={audio_path}",
         "--",
         video_url,
     ]
