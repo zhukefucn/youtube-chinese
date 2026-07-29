@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
@@ -14,6 +15,10 @@ class PiperTTSBackend(TTSBackend):
     def __init__(self, model_path: Path, *, executable: str | None = None):
         self.model_path = Path(model_path)
         self.executable = executable or shutil.which("piper")
+        if not self.executable:
+            venv_piper = Path(sys.executable).with_name("piper.exe")
+            if venv_piper.is_file():
+                self.executable = str(venv_piper)
         if not self.executable:
             raise RuntimeError("piper is required; install it with pip install piper-tts")
         if not self.model_path.is_file():
