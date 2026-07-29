@@ -49,3 +49,11 @@ youtube-chinese "$URL" --mode sidecar --profile cpu
 该证据验证了本地 TTS、时间轴拼接、字幕输出、视频去原音轨和三种模式分发；它不替代授权 YouTube URL 的端到端验收。
 
 依赖复核：清理实验性 MeloTTS 包并补齐 onnxruntime 运行依赖后，`pip check` 返回 `No broken requirements found.`。
+
+## 授权 YouTube URL CPU 验收证据
+
+授权 URL：`https://www.youtube.com/watch?v=Iu7Pdt_bQoM`。为控制 CPU 时长，本次验收使用 `--whisper-model tiny`；默认 CPU profile 仍为 `small`。
+
+- `audio-only` 已完整成功：`work/real-e2e-run2/audio-only/chinese.wav`、`chinese.srt`。
+- `video` 已成功生成：`work/real-e2e-run2/video/chinese-dubbed.mp4`。下载器先合并 yt-dlp 产生的独立视频 MP4/音频 WebM，再叠加中文音轨；最终检查为 `{'video': 1, 'audio': 1}`，`verify_no_original_audio=True`。
+- `sidecar` 已生成同一授权 URL 的 mpv 命令：`mpv --force-window=immediate --audio-file work\\real-e2e-run2\\audio-only\\chinese.wav -- <URL>`；音频文件存在且该目录无 MP4。由于当前机器未安装 mpv，未启动可见窗口。
