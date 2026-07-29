@@ -11,6 +11,15 @@ class DownloadError(RuntimeError):
     """Raised when an external media tool cannot complete an operation."""
 
 
+def _select_video_artifact(matches: list[Path]) -> Path:
+    preferred = [item for item in matches if item.suffix.lower() in {".mp4", ".mkv", ".mov"}]
+    if preferred:
+        return sorted(preferred)[0]
+    if matches:
+        return sorted(matches)[0]
+    raise DownloadError("yt-dlp reported success but no video artifact was created")
+
+
 def _yt_dlp() -> str:
     executable = shutil.which("yt-dlp")
     if executable is None:
@@ -60,9 +69,7 @@ def download_video(url: str, workdir: Path) -> Path:
         ]
     )
     matches = sorted(workdir.glob("source.*"))
-    if not matches:
-        raise DownloadError("yt-dlp reported success but no video artifact was created")
-    return matches[0]
+    return _select_video_artifact(matches)
 
 
 def resolve_video_stream(url: str) -> str:
