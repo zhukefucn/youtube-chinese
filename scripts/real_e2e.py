@@ -47,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("url", help="authorized YouTube URL")
     parser.add_argument("--confirm-authorized", action="store_true", required=True)
     parser.add_argument("--profile", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--whisper-model", default=None, help="override the profile Whisper model for this run")
     parser.add_argument("--mode", choices=("video", "audio-only", "sidecar", "all"), default="all")
     parser.add_argument("--work-root", type=Path, default=None)
     parser.add_argument("--launch-sidecar", action="store_true")
@@ -57,6 +58,8 @@ def main(argv: list[str] | None = None) -> int:
         config = replace(config, device="cpu", whisper_model="small", whisper_compute_type="int8")
     else:
         config = replace(config, device="cuda", whisper_model="large-v3-turbo", whisper_compute_type="int8_float16")
+    if args.whisper_model:
+        config = replace(config, whisper_model=args.whisper_model)
     config.require_translation_key()
     if config.tts_backend == "piper" and (
         config.piper_model_path is None or not config.piper_model_path.is_file()
