@@ -29,3 +29,13 @@ youtube-chinese "$URL" --mode sidecar --profile cpu
 ```
 
 完成后把输出路径、耗时、媒体流检查和错误重试结果追加到本报告。
+
+## 本地合成媒体三模式证据
+
+在不访问外部视频的情况下，使用 `scripts/synthetic_fixture.py` 生成的 3 秒 MP4，并使用真实 Piper 中文模型完成了三种模式的本地合成验证：
+
+- `audio-only`：生成 `work/e2e-audio-only/chinese.wav` 和 `chinese.srt`，未生成 MP4。
+- `video`：生成 `work/e2e-video/chinese-dubbed.mp4`；FFmpeg 流检查为 `video=1, audio=1`，`verify_no_original_audio` 返回 `True`。
+- `sidecar`：生成 `work/e2e-sidecar/chinese.wav` 和字幕，并生成可交给 mpv 的 `--audio-file` 命令；当前机器未安装 mpv，因此未启动可见播放器。
+
+该证据验证了本地 TTS、时间轴拼接、字幕输出、视频去原音轨和三种模式分发；它不替代授权 YouTube URL 的端到端验收。
