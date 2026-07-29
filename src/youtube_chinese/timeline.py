@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import wave
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Sequence
 
 from .translator import TranslatedSegment
 
@@ -56,3 +56,31 @@ def fit_audio_to_window(source: Path, start: float, end: float, output: Path) ->
     with wave.open(str(output), "wb") as writer:
         writer.setparams(params._replace(nframes=target_count))
         writer.writeframes(fitted)
+
+
+def assemble_audio(
+    segments: Sequence[TranslatedSegment], fitted_paths: Sequence[Path], output: Path
+) -> None:
+    if len(segments) != len(fitted_paths):
+        raise ValueError("segments and audio paths must have the same length")
+    if not segments:
+        raise ValueError("at least one audio segment is required")
+    with wave.open(str(fitted_paths[0]), "rb") as first:
+        params = first.getparams()
+    total_frames = max(1, round(max(item.end for item in segments) * params.framerate))
+    buffer = bytearray(total_frames * params.nchannels * params.sampwidth)
+    frame_size = params.nchannels * params.sampwidth
+    for segment, path in zip(segments, fitted_paths):
+        with wave.open(str(path), "rb") as reader:
+            if reader.getparams()._replace(nframes=0) != params._replace(nframes=0):
+                raise ValueError("all TTS segments must use the same WAV format")
+            data = reader.readframes(reader.getnframes())
+        start_frame = max(0, round(segment.start * params.framerate))
+        end_frame = min(total_frames, start_frame + len(data) // frame_size)
+        source_end = (end_frame - start_frame) * frame_size
+        offset = start_frame * frame_size
+        buffer[offset : offset + source_end] = data[:source_end]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(output), "wb") as writer:
+        writer.setparams(params._replace(nframes=total_frames))
+        writer.writeframes(bytes(buffer))

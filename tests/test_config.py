@@ -2,6 +2,7 @@ import pytest
 
 from youtube_chinese.config import ConfigError, load_config
 from youtube_chinese.cli import main
+from youtube_chinese.pipeline import OutputBundle
 
 
 def test_environment_values_override_defaults(monkeypatch, tmp_path):
@@ -47,3 +48,12 @@ def test_doctor_command_prints_redacted_configuration(monkeypatch, tmp_path, cap
     output = capsys.readouterr().out
     assert "translation_api_key" in output
     assert "secret-value" not in output
+
+
+def test_cli_dispatches_audio_only_mode(monkeypatch, tmp_path, capsys):
+    bundle = OutputBundle("audio-only", tmp_path, None, tmp_path / "chinese.wav", tmp_path / "chinese.srt")
+    monkeypatch.setattr("youtube_chinese.cli.run_audio_only", lambda *_args, **_kwargs: bundle)
+
+    assert main(["https://example.test/video", "--mode", "audio-only"]) == 0
+
+    assert "audio-only" in capsys.readouterr().out
