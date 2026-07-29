@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import shutil
+from pathlib import Path
 from typing import Any
 
 from .config import AppConfig
@@ -28,6 +29,20 @@ def _cuda_info() -> dict[str, Any]:
     return info
 
 
+def _tts_info(config: AppConfig) -> dict[str, Any]:
+    info: dict[str, Any] = {
+        "backend": config.tts_backend,
+        "piper_model": str(config.piper_model_path) if config.piper_model_path else None,
+        "piper_model_exists": bool(config.piper_model_path and Path(config.piper_model_path).is_file()),
+    }
+    try:
+        runtime = importlib.import_module("onnxruntime")
+        info["onnxruntime_version"] = getattr(runtime, "__version__", None)
+    except Exception as exc:  # optional runtime diagnostics must never hide other checks
+        info["onnxruntime_error"] = type(exc).__name__
+    return info
+
+
 def doctor_snapshot(config: AppConfig) -> dict[str, Any]:
     return {
         "translation": {
@@ -41,6 +56,7 @@ def doctor_snapshot(config: AppConfig) -> dict[str, Any]:
             "whisper_compute_type": config.whisper_compute_type,
             "tts_backend": config.tts_backend,
         },
+        "tts": _tts_info(config),
         "binaries": {name: _which(name) for name in ("ffmpeg", "ffprobe", "yt-dlp", "mpv")},
         "cuda": _cuda_info(),
     }

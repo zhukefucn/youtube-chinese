@@ -13,4 +13,5 @@ def test_doctor_snapshot_is_secret_safe(monkeypatch, tmp_path):
     assert snapshot["translation"]["api_key"] == "***redacted***"
     assert snapshot["binaries"]["ffmpeg"] == "/fake/ffmpeg"
     assert snapshot["cuda"]["available"] is False
+    assert snapshot["tts"]["backend"] == "piper"
     assert "secret-value" not in repr(snapshot)
