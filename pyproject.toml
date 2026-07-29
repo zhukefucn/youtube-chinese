@@ -11,8 +11,8 @@ dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
-cpu = ["faster-whisper>=1.2", "openai>=2.0", "yt-dlp>=2026.1"]
-cuda = ["faster-whisper>=1.2", "openai>=2.0", "yt-dlp>=2026.1"]
+cpu = ["faster-whisper>=1.2", "openai>=2.0", "piper-tts>=1.6", "yt-dlp>=2026.1"]
+cuda = ["faster-whisper>=1.2", "openai>=2.0", "piper-tts>=1.6", "yt-dlp>=2026.1"]
 
 [project.scripts]
 youtube-chinese = "youtube_chinese.cli:main"

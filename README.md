@@ -9,7 +9,7 @@
 & .\.venv\Scripts\python.exe -m pytest
 ```
 
-CPU/CUDA extras install the downloader, local Whisper adapter and StepFun client. MeloTTS is installed separately because its upstream package currently needs a compatible Python/PyTorch combination; see `docs/cpu-test-report.md`.
+CPU/CUDA extras install the downloader, local Whisper adapter, Piper local TTS and StepFun client. The default backend is Piper; place the downloaded `zh_CN-huayan-medium.onnx` and its `.json` beside it under `%USERPROFILE%\\.config\\youtube-chinese\\models`, or set `PIPER_MODEL_PATH`. MeloTTS remains an optional backend (`TTS_BACKEND=melotts`) for a Python/PyTorch environment where its upstream installation is supported.
 
 ## 三种模式
 

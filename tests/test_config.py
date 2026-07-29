@@ -16,7 +16,7 @@ def test_environment_values_override_defaults(monkeypatch, tmp_path):
     assert config.translation_api_key == "secret-value"
     assert config.device == "cpu"
     assert config.whisper_model == "small"
-    assert config.tts_backend == "melotts"
+    assert config.tts_backend == "piper"
 
 
 def test_missing_key_is_allowed_until_translation_is_requested(monkeypatch, tmp_path):

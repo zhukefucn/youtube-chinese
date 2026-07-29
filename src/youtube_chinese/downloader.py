@@ -18,6 +18,13 @@ def _yt_dlp() -> str:
     return executable
 
 
+def _yt_dlp_command() -> list[str]:
+    executable = _yt_dlp()
+    if executable.lower().endswith((".cmd", ".bat")):
+        return ["cmd.exe", "/d", "/c", executable]
+    return [executable]
+
+
 def _run(args: list[str]) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(args, check=True, text=True, capture_output=True)
@@ -29,7 +36,7 @@ def _run(args: list[str]) -> subprocess.CompletedProcess[str]:
 def download_audio(url: str, workdir: Path) -> Path:
     workdir.mkdir(parents=True, exist_ok=True)
     output = workdir / "source.%(ext)s"
-    _run([_yt_dlp(), "--no-playlist", "-f", "bestaudio", "-o", str(output), url])
+    _run([*_yt_dlp_command(), "--no-playlist", "-f", "bestaudio", "-o", str(output), url])
     matches = sorted(workdir.glob("source.*"))
     if not matches:
         raise DownloadError("yt-dlp reported success but no audio artifact was created")
@@ -41,7 +48,7 @@ def download_video(url: str, workdir: Path) -> Path:
     output = workdir / "source.%(ext)s"
     _run(
         [
-            _yt_dlp(),
+            *_yt_dlp_command(),
             "--no-playlist",
             "-f",
             "bestvideo+bestaudio/best",
@@ -59,7 +66,7 @@ def download_video(url: str, workdir: Path) -> Path:
 
 
 def resolve_video_stream(url: str) -> str:
-    result = _run([_yt_dlp(), "--no-playlist", "-f", "bestvideo", "-g", url])
+    result = _run([*_yt_dlp_command(), "--no-playlist", "-f", "bestvideo", "-g", url])
     stream = result.stdout.strip().splitlines()[0] if result.stdout.strip() else ""
     if not stream:
         raise DownloadError("yt-dlp returned no video stream URL")

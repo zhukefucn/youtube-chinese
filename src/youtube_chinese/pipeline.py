@@ -18,6 +18,17 @@ from .transcriber import transcribe
 from .translator import TranslationClient, TranslatedSegment, translate_segments
 from .tts.base import TTSBackend
 from .tts.melotts import MeloTTSBackend
+from .tts.piper import PiperTTSBackend
+
+
+def build_tts_backend(config: AppConfig) -> TTSBackend:
+    if config.tts_backend == "melotts":
+        return MeloTTSBackend(config.device)
+    if config.tts_backend == "piper":
+        if config.piper_model_path is None:
+            raise RuntimeError("PIPER_MODEL_PATH is required when TTS_BACKEND=piper")
+        return PiperTTSBackend(config.piper_model_path, executable=config.piper_executable)
+    raise ValueError(f"Unsupported TTS_BACKEND: {config.tts_backend}")
 
 
 @dataclass(frozen=True)
@@ -53,7 +64,7 @@ def _process_audio(
     translator = (translator_factory or _default_translator)(config)
     translated = translate_segments(segments, translator)  # type: ignore[arg-type]
     manifest.mark("translated", workdir / "translated.json")
-    tts = (tts_factory or (lambda cfg: MeloTTSBackend(cfg.device)))(config)
+    tts = (tts_factory or build_tts_backend)(config)
     tts_dir = workdir / "tts"
     fitted_dir = workdir / "fitted"
     tts_dir.mkdir(parents=True, exist_ok=True)
