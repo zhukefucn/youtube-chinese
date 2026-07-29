@@ -57,6 +57,11 @@ def main(argv: list[str] | None = None) -> int:
         config = replace(config, device="cpu", whisper_model="small", whisper_compute_type="int8")
     else:
         config = replace(config, device="cuda", whisper_model="large-v3-turbo", whisper_compute_type="int8_float16")
+    config.require_translation_key()
+    if config.tts_backend == "piper" and (
+        config.piper_model_path is None or not config.piper_model_path.is_file()
+    ):
+        raise RuntimeError("PIPER_MODEL_PATH does not point to an existing local voice model")
     root = args.work_root or (config.work_root / "real-e2e")
     modes = ("video", "audio-only", "sidecar") if args.mode == "all" else (args.mode,)
     results = []
