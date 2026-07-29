@@ -28,6 +28,14 @@ youtube-chinese "$URL" --mode audio-only --profile cpu
 youtube-chinese "$URL" --mode sidecar --profile cpu
 ```
 
+拿到授权 URL 后，推荐用验收脚本一次执行并检查三种模式：
+
+```powershell
+& .\.venv\Scripts\python.exe scripts\real_e2e.py "$URL" --confirm-authorized --profile cpu --mode all --work-root work\real-e2e
+```
+
+脚本只输出产物路径、媒体流和模式结果，不输出 API Key；`sidecar` 默认只生成 mpv 命令，增加 `--launch-sidecar` 才会启动可见播放器。
+
 完成后把输出路径、耗时、媒体流检查和错误重试结果追加到本报告。
 
 ## 本地合成媒体三模式证据
