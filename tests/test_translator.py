@@ -65,3 +65,24 @@ def test_translation_rejects_unknown_segment_id():
 def test_translation_fails_without_key():
     with pytest.raises(TranslationError, match="API key"):
         TranslationClient("https://example.test/v1", "model", "", lambda *_: {})
+
+
+def test_translate_segments_batches_long_transcripts():
+    calls = []
+
+    def transport(payload, _headers):
+        rows = json.loads(payload["messages"][1]["content"])
+        calls.append(rows)
+        return {
+            "choices": [{"message": {"content": json.dumps({
+                "segments": [{"id": row["id"], "text": "中文"} for row in rows]
+            })}}]
+        }
+
+    client = TranslationClient("https://example.test/v1", "model", "key", transport)
+    segments = [Segment(f"seg-{i:04d}", i, i + 1, "Hello") for i in range(31)]
+
+    result = translate_segments(segments, client, batch_size=30)
+
+    assert len(result) == 31
+    assert [len(batch) for batch in calls] == [30, 1]

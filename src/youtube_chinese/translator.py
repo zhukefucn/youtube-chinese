@@ -136,6 +136,11 @@ class TranslationClient:
 
 
 def translate_segments(
-    segments: Sequence[Segment], client: TranslationClient
+    segments: Sequence[Segment], client: TranslationClient, *, batch_size: int = 30
 ) -> list[TranslatedSegment]:
-    return client.translate_batch(segments)
+    if batch_size <= 0:
+        raise ValueError("batch_size must be positive")
+    translated: list[TranslatedSegment] = []
+    for start in range(0, len(segments), batch_size):
+        translated.extend(client.translate_batch(segments[start : start + batch_size]))
+    return translated
