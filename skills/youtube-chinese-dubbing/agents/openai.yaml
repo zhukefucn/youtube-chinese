@@ -1,0 +1,4 @@
+interface:
+  display_name: "YouTube Chinese Dubbing"
+  short_description: "Run authorized local Chinese dubbing for YouTube URLs."
+  default_prompt: "Use the YouTube Chinese dubbing workflow for this authorized URL, selecting the requested mode and CPU/CUDA profile."
