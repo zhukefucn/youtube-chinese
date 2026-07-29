@@ -47,3 +47,5 @@ youtube-chinese "$URL" --mode sidecar --profile cpu
 - `sidecar`：生成 `work/e2e-sidecar/chinese.wav` 和字幕，并生成可交给 mpv 的 `--audio-file` 命令；当前机器未安装 mpv，因此未启动可见播放器。
 
 该证据验证了本地 TTS、时间轴拼接、字幕输出、视频去原音轨和三种模式分发；它不替代授权 YouTube URL 的端到端验收。
+
+依赖复核：清理实验性 MeloTTS 包并补齐 onnxruntime 运行依赖后，`pip check` 返回 `No broken requirements found.`。
