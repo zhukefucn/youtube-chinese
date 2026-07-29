@@ -20,6 +20,8 @@
 
 真实 YouTube URL 需要用户确认拥有处理权限，并且需要在本机配置 StepFun API Key 和本地 TTS/Whisper 模型。当前报告不宣称真实 URL 已通过；拿到授权 URL 后应分别执行：
 
+当前 CPU venv 已安装 `faster-whisper`、`yt-dlp` 和 `openai`。PyPI 上的 MeloTTS 0.1.1 在 Python 3.13 构建阶段失败，原因是上游源码包缺少 `requirements.txt`；因此 MeloTTS 模型尚未安装，需在 Python 3.11/3.12 环境或可访问上游源码的环境中按其官方安装说明处理。
+
 ```powershell
 youtube-chinese "$URL" --mode video --profile cpu
 youtube-chinese "$URL" --mode audio-only --profile cpu

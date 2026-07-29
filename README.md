@@ -9,6 +9,8 @@
 & .\.venv\Scripts\python.exe -m pytest
 ```
 
+CPU/CUDA extras install the downloader, local Whisper adapter and StepFun client. MeloTTS is installed separately because its upstream package currently needs a compatible Python/PyTorch combination; see `docs/cpu-test-report.md`.
+
 ## 三种模式
 
 ```powershell
