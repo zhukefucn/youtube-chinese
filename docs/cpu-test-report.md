@@ -56,4 +56,4 @@ youtube-chinese "$URL" --mode sidecar --profile cpu
 
 - `audio-only` 已完整成功：`work/real-e2e-run2/audio-only/chinese.wav`、`chinese.srt`。
 - `video` 已成功生成：`work/real-e2e-run2/video/chinese-dubbed.mp4`。下载器先合并 yt-dlp 产生的独立视频 MP4/音频 WebM，再叠加中文音轨；最终检查为 `{'video': 1, 'audio': 1}`，`verify_no_original_audio=True`。
-- `sidecar` 已生成同一授权 URL 的 mpv 命令：`mpv --force-window=immediate --audio-file work\\real-e2e-run2\\audio-only\\chinese.wav -- <URL>`；音频文件存在且该目录无 MP4。由于当前机器未安装 mpv，未启动可见窗口。
+- `sidecar` 已生成同一授权 URL 的 mpv 命令：`mpv --force-window=immediate --audio-file=work\\real-e2e-run2\\audio-only\\chinese.wav -- <URL>`；音频文件存在且该目录无 MP4。随后安装官方 Windows mpv 便携版 `v0.41.0`，使用该 URL 和本地音频执行了 `--length=5` 播放 smoke test，进程返回 0。
