@@ -30,3 +30,21 @@ def test_piper_synthesizes_with_local_model(monkeypatch, tmp_path):
     assert args[:4] == ["piper", "--model", str(model), "--output_file"]
     assert args[4] == str(output)
     assert kwargs["input"] == "你好，世界\n"
+
+
+def test_piper_can_reuse_an_in_process_voice(tmp_path):
+    model = tmp_path / "zh.onnx"
+    model.write_bytes(b"model")
+
+    class FakeVoice:
+        def synthesize_wav(self, text, handle, **_kwargs):
+            handle.setnchannels(1)
+            handle.setsampwidth(2)
+            handle.setframerate(16000)
+            handle.writeframes(b"\0\0" * 160)
+
+    backend = PiperTTSBackend(model, voice_factory=lambda _path: FakeVoice())
+    first = backend.synthesize("你好", tmp_path / "one.wav")
+    second = backend.synthesize("世界", tmp_path / "two.wav")
+
+    assert first.duration == second.duration == 0.01
