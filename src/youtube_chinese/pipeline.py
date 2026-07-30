@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
+import shutil
 
 from .cache import Cache
 from .config import AppConfig
@@ -13,6 +14,7 @@ from .manifest import TaskManifest
 from .media import mux_video
 from .sidecar import build_mpv_command, launch_sidecar
 from .subtitles import Segment
+from .tasks import create_task_dir
 from .timeline import assemble_audio, fit_audio_to_window, write_srt
 from .transcriber import transcribe
 from .translator import TranslationClient, TranslatedSegment, translate_segments
@@ -39,6 +41,34 @@ class OutputBundle:
     audio_path: Path | None
     subtitle_path: Path | None
     sidecar_command: list[str] | None = None
+    original_path: Path | None = None
+
+
+def _task_dir(config: AppConfig, url: str, mode: str, workdir: Path | None) -> Path:
+    if workdir is not None:
+        workdir.mkdir(parents=True, exist_ok=True)
+        return workdir
+    _, task_dir = create_task_dir(config.work_root, url, mode)
+    return task_dir
+
+
+def _preserve_original(source: Path, task_dir: Path) -> Path:
+    original = task_dir / "original.mp4"
+    if source.resolve() != original.resolve():
+        shutil.copy2(source, original)
+    return original
+
+
+def _publish_video(task_video: Path, config: AppConfig, task_dir: Path) -> Path:
+    config.output_root.mkdir(parents=True, exist_ok=True)
+    base = config.output_root / f"chinese-dubbed-{task_dir.name}.mp4"
+    published = base
+    suffix = 1
+    while published.exists():
+        suffix += 1
+        published = config.output_root / f"chinese-dubbed-{task_dir.name}-{suffix}.mp4"
+    shutil.copy2(task_video, published)
+    return published
 
 
 def _default_translator(config: AppConfig) -> TranslationClient:
@@ -94,8 +124,7 @@ def run_audio_only(
     tts_factory: Callable[[AppConfig], TTSBackend] | None = None,
     transcriber_fn: Callable[[Path, AppConfig], list[Segment]] | None = None,
 ) -> OutputBundle:
-    task_dir = workdir or (config.work_root / "audio-only")
-    task_dir.mkdir(parents=True, exist_ok=True)
+    task_dir = _task_dir(config, url, "audio-only", workdir)
     source = download_audio(url, task_dir)
     audio, subtitle, _ = _process_audio(
         source,
@@ -117,20 +146,21 @@ def run_video(
     tts_factory: Callable[[AppConfig], TTSBackend] | None = None,
     transcriber_fn: Callable[[Path, AppConfig], list[Segment]] | None = None,
 ) -> OutputBundle:
-    task_dir = workdir or (config.work_root / "video")
-    task_dir.mkdir(parents=True, exist_ok=True)
+    task_dir = _task_dir(config, url, "video", workdir)
     source = download_video(url, task_dir)
+    original = _preserve_original(source, task_dir)
     audio, subtitle, _ = _process_audio(
-        source,
+        original,
         config,
         task_dir,
         translator_factory=translator_factory,
         tts_factory=tts_factory,
         transcriber_fn=transcriber_fn,
     )
-    output = task_dir / "chinese-dubbed.mp4"
-    mux_video(source, audio, output)
-    return OutputBundle("video", task_dir, output, audio, subtitle)
+    task_output = task_dir / "chinese-dubbed.mp4"
+    mux_video(original, audio, task_output)
+    published = _publish_video(task_output, config, task_dir)
+    return OutputBundle("video", task_dir, published, audio, subtitle, original_path=original)
 
 
 def run_sidecar(
