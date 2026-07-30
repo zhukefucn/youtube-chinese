@@ -1,44 +1,61 @@
-# RTX 4060 CUDA 验证
-
-目标机器：NVIDIA GeForce RTX 4060 Laptop GPU，约 8GB 显存。请在目标机器新建独立虚拟环境，不要把本机 CPU `.venv` 复制过去。
+# RTX 4060 CUDA 验证说明
 
 ## 安装
 
 ```powershell
 git clone https://github.com/zhukefucn/youtube-chinese.git
 cd youtube-chinese
-python -m venv .venv
-& .\.venv\Scripts\Activate.ps1
+python -m venv .venv-cuda
+& .\.venv-cuda\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -e ".[test]"
-```
-
-先按 PyTorch 官方安装选择器为 Windows/Pip/CUDA 选择匹配 wheel；当前可用的 CUDA 12.8 示例是：
-
-```powershell
+python -m pip install -e ".[test,cuda,mcp]"
 python -m pip install torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 ```
 
-来源：[PyTorch Previous Versions](https://pytorch.org/get-started/previous-versions/)。若目标机驱动或官方选择器要求其他 CUDA wheel，以选择器结果为准。
-
-安装本项目可选依赖、FFmpeg、mpv，并下载 faster-whisper 与 MeloTTS 模型。模型缓存放在用户缓存目录，不进入 Git 仓库。
-
-## Smoke test
+确认 GPU：
 
 ```powershell
 nvidia-smi
-youtube-chinese doctor
 python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else '')"
-python -m pytest -q
+youtube-chinese doctor --profile cuda
 ```
 
-预期：`doctor` 显示 `cuda.available=true` 和 RTX 4060，测试全绿。之后使用一条用户有权处理的短 URL：
+## 默认用法：URL 直接输出中文 MP4
+
+在 `%USERPROFILE%\.config\youtube-chinese\.env` 中设置：
+
+```ini
+YOUTUBE_CHINESE_PROFILE=cuda
+```
+
+然后执行：
 
 ```powershell
-$env:YOUTUBE_CHINESE_PROFILE="cuda"
+youtube-chinese "已获授权的视频URL"
+```
+
+默认模式是 `video`：保留原视频画面，移除原音轨，生成中文配音 MP4。原视频保存在 `work\<task>\original.mp4`，最终文件保存在 `output\`。
+
+## CUDA 三模式验收
+
+```powershell
+$URL = "已获授权的视频URL"
+
+# 只生成中文 WAV/SRT，不保存视频
 youtube-chinese "$URL" --mode audio-only --profile cuda
+
+# 生成中文配音 MP4
 youtube-chinese "$URL" --mode video --profile cuda
+
+# 在线播放原视频，使用中文外部音轨
 youtube-chinese "$URL" --mode sidecar --profile cuda
 ```
 
-记录每次运行的耗时、峰值显存、输出路径，并检查 `video` 输出只有一个视频流和一个中文音频流。当前仓库无法代替目标 CUDA 机器完成这一步。
+验收时记录耗时、峰值显存和输出路径，并用 FFprobe 检查 `video` 输出只有一个视频流和一个中文音频流，且没有原始音频流。
+
+## 常见问题
+
+- `cuda.available=false`：先检查 `nvidia-smi`、PyTorch CUDA wheel 和驱动版本。
+- CUDA 显存不足：先使用较短视频，或通过配置指定较小的 Whisper 模型。
+- URL 无法下载：先运行 `yt-dlp --simulate --no-playlist "视频URL"`。
+- 真实视频只应处理你拥有或明确获授权的视频。

@@ -47,6 +47,7 @@ def _bundle_result(bundle) -> dict[str, Any]:
         "workdir": str(bundle.workdir),
         "audio": str(bundle.audio_path),
         "subtitle": str(bundle.subtitle_path),
+        "original": str(bundle.original_path) if bundle.original_path else None,
         "video": None,
     }
     if bundle.video_path is not None:

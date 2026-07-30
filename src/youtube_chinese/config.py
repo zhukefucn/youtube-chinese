@@ -39,6 +39,7 @@ class AppConfig:
     whisper_compute_type: str
     tts_backend: str
     work_root: Path
+    output_root: Path
     piper_model_path: Path | None = None
     piper_executable: str | None = None
 
@@ -57,6 +58,7 @@ class AppConfig:
             "whisper_compute_type": self.whisper_compute_type,
             "tts_backend": self.tts_backend,
             "work_root": str(self.work_root),
+            "output_root": str(self.output_root),
             "piper_model_path": str(self.piper_model_path) if self.piper_model_path else None,
         }
 
@@ -87,6 +89,7 @@ def load_config() -> AppConfig:
         ) or "",
         tts_backend=get("TTS_BACKEND", "piper") or "",
         work_root=Path(get("YOUTUBE_CHINESE_WORK_ROOT", "work") or "work"),
+        output_root=Path(get("YOUTUBE_CHINESE_OUTPUT_ROOT", "output") or "output"),
         piper_model_path=Path(
             get("PIPER_MODEL_PATH", str(_config_dir() / "models" / "zh_CN-huayan-medium.onnx"))
             or str(_config_dir() / "models" / "zh_CN-huayan-medium.onnx")

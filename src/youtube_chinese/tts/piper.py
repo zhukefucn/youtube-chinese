@@ -36,8 +36,6 @@ class PiperTTSBackend(TTSBackend):
             raise ValueError("TTS speed must be between 0.5 and 2.0")
         output.parent.mkdir(parents=True, exist_ok=True)
         if self._use_in_process:
-            from piper.config import SynthesisConfig
-
             if self._voice is None:
                 try:
                     if self._voice_factory is not None:
@@ -50,12 +48,17 @@ class PiperTTSBackend(TTSBackend):
                     self._use_in_process = False
 
             if self._use_in_process:
+                synthesis_config = None
+                try:
+                    from piper.config import SynthesisConfig
+
+                    synthesis_config = SynthesisConfig(length_scale=1.0 / speed)
+                except ImportError:
+                    # Test doubles can implement synthesize_wav without Piper's SDK.
+                    pass
                 with wave.open(str(output), "wb") as handle:
-                    self._voice.synthesize_wav(
-                        text,
-                        handle,
-                        syn_config=SynthesisConfig(length_scale=1.0 / speed),
-                    )
+                    kwargs = {"syn_config": synthesis_config} if synthesis_config else {}
+                    self._voice.synthesize_wav(text, handle, **kwargs)
                 with wave.open(str(output), "rb") as handle:
                     duration = handle.getnframes() / handle.getframerate()
                 return AudioArtifact(output, duration)

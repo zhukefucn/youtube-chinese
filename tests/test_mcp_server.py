@@ -34,6 +34,7 @@ def test_mcp_dub_returns_audio_only_artifacts(monkeypatch, tmp_path):
     assert result["mode"] == "audio-only"
     assert result["video"] is None
     assert result["audio"] == str(audio)
+    assert result["original"] is None
 
 
 def test_mcp_sidecar_does_not_launch_gui(monkeypatch, tmp_path):
