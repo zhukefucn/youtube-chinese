@@ -47,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "mode": bundle.mode,
                 "workdir": str(bundle.workdir),
+                "original": str(bundle.original_path) if bundle.original_path else None,
                 "video": str(bundle.video_path) if bundle.video_path else None,
                 "audio": str(bundle.audio_path) if bundle.audio_path else None,
                 "subtitle": str(bundle.subtitle_path) if bundle.subtitle_path else None,
